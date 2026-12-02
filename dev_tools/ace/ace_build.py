@@ -37,6 +37,8 @@ from .ace_common import (CYAN, YELLOW, GREEN, RED, RESET, DIM)
 # the same change.
 ACE_MAKE_VARS = frozenset({
     "ACE_ROOT", "VERBOSE", "DEBUG", "ASAN", "TSAN", "LOG_TO_FILE", "EMSCRIPTEN",
+    # ace mingw make: the MinGW-w64 cross build and the toolchain it names.
+    "MINGW", "MINGW_TRIPLE",
     # Web link knobs -- see loaders/Makefile's own comments for each.
     "ETCS_WEB_MEMORY", "ETCS_WEB_POOL", "ETCS_WEB_JSLIBS",
     # Per-loader link additions, kept OUT of LDFLAGS on purpose (see the
@@ -279,11 +281,16 @@ class BuildMixin:
     def _is_web_build(self, extras):
         return any(a.startswith("EMSCRIPTEN=") for a in (extras or []))
 
+    def _is_mingw_build(self, extras):
+        return any(a.startswith("MINGW=") for a in (extras or []))
+
     def _artifact_ext(self, extras):
         """The suffix this module's artifact wears under these flags: a web
         build produces a .wasm side module, and every existence check and
         fingerprint record must ask for the file these flags produce."""
-        return "wasm" if self._is_web_build(extras) else self._lib_ext()
+        if self._is_web_build(extras):
+            return "wasm"
+        return "dll" if self._is_mingw_build(extras) else self._lib_ext()
 
     def _artifact_path(self, mod, extras):
         """Where this module's artifact lands under these flags: bin/wasm/ for
@@ -292,6 +299,8 @@ class BuildMixin:
         was never current -- never skipped, and never signed."""
         if self._is_web_build(extras):
             return self._bin_dir() / "wasm" / f"{mod}.wasm"
+        if self._is_mingw_build(extras):
+            return self._bin_dir() / "mingw" / f"{mod}.dll"
         return self._bin_dir() / f"{mod}.{self._lib_ext()}"
 
     def _validate_module_name(self, name):

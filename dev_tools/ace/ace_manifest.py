@@ -708,6 +708,22 @@ class ManifestMixin:
         w("CXX := g++")
         w("CC  := gcc")
         w("")
+        # ace mingw make: Windows binaries from a Linux host, named for the
+        # toolchain (ace_mingw.py). The -posix compilers carry std::thread;
+        # vendored CMake and autotools dependencies are configured for the
+        # same host, or they build for this machine and link nowhere.
+        w("ifdef MINGW")
+        w("    UNAME_S := Windows_NT")
+        w("    MINGW_TRIPLE ?= x86_64-w64-mingw32")
+        w("    CXX := $(MINGW_TRIPLE)-g++-posix")
+        w("    CC  := $(MINGW_TRIPLE)-gcc-posix")
+        w("    CMAKE_CONFIGURE = $(CMAKE) -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=$(CC) "
+          "-DCMAKE_CXX_COMPILER=$(CXX) -DCMAKE_RC_COMPILER=$(MINGW_TRIPLE)-windres "
+          "-DCMAKE_FIND_ROOT_PATH=/usr/$(MINGW_TRIPLE) -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER "
+          "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY")
+        w("    CONFIGURE_HOST := --host=$(MINGW_TRIPLE)")
+        w("endif")
+        w("")
         w("# Debug info: make DEBUG=1. OFF by default.")
         w("#")
         w("# -g roughly doubles a module's on-disk size, and the hand-written")
@@ -791,6 +807,11 @@ class ManifestMixin:
         w("ifdef EMSCRIPTEN")
         w("  PLATFORM_TAG := _web")
         w("  # wasm has no procedure linkage table -- see CXXFLAGS.")
+        w("  PLT_FLAGS :=")
+        w("endif")
+        w("ifdef MINGW")
+        w("  PLATFORM_TAG := _mingw")
+        w("  # PE has no procedure linkage table either.")
         w("  PLT_FLAGS :=")
         w("endif")
         w(f"BUILD_STAMP := .ace_build_$(ARCH)$(PLATFORM_TAG)$(DBG_SUFFIX)$(SAN_SUFFIX){abi_tag}")
@@ -1410,7 +1431,7 @@ class ManifestMixin:
             args = " ".join(b.get("configure_args", []))
             targets = " ".join(b.get("targets", []))
             env = f'CFLAGS="{cflags}" ' if cflags else ""
-            lines.append(f"\t@cd $({v}_DIR) && {env}./configure {args} "
+            lines.append(f"\t@cd $({v}_DIR) && {env}./configure $(CONFIGURE_HOST) {args} "
                          f"&& {env}$(MAKE) {targets}".rstrip())
         elif system == "make":
             targets = " ".join(b.get("targets", []))
@@ -1762,6 +1783,12 @@ class ManifestMixin:
         w("NPROC   := $(shell nproc)")
         w("CXX := g++")
         w("BIN_DIR := ../bin")
+        w("ifdef MINGW")
+        w("    UNAME_S := Windows_NT")
+        w("    MINGW_TRIPLE ?= x86_64-w64-mingw32")
+        w("    CXX := $(MINGW_TRIPLE)-g++-posix")
+        w("    BIN_DIR := ../bin/mingw")
+        w("endif")
         w("")
         w("# Debug info: make DEBUG=1, off by default. A sanitizer build forces")
         w("# it on -- see the module Makefiles' own note.")

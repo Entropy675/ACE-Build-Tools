@@ -40,6 +40,7 @@ from dev_tools.ace import (
     ScriptMixin,
     ManifestMixin,
     WasmMixin,
+    MingwMixin,
     HashMixin,
     GenerateMixin,
     SignMixin,
@@ -47,7 +48,7 @@ from dev_tools.ace import (
 )
 
 class AceManager(RegistryMixin, DepsMixin, AbiMixin, OntologyMixin, BuildMixin,
-                 LifecycleMixin, ScriptMixin, ManifestMixin, WasmMixin, HashMixin,
+                 LifecycleMixin, ScriptMixin, ManifestMixin, WasmMixin, MingwMixin, HashMixin,
                  GenerateMixin, SignMixin, ResolveMixin):
     """Assembled from the subsystem mixins. Method resolution runs left to
     right across the bases; none of them define colliding names (verified at
@@ -243,6 +244,7 @@ if __name__ == "__main__":
         print("           | abi [module]")
         print("           | ontology")
         print("           | wasm { link [main.wasm side.wasm ...] [--got] | addr <file.wasm> <offset> }")
+        print("           | mingw make { all | modules | loaders | module <n> | loader <n> }")
         print("           | hash regions --out <header.h> [--append] <sources...>")
         print("           | sign")
         print("           | identity [<hex>[:<parent>] | store | none]")
@@ -275,6 +277,7 @@ if __name__ == "__main__":
         elif cmd == "abi":                              ace.abi(args[1:])
         elif cmd == "ontology":                         ace.ontology(args[1:])
         elif cmd == "wasm":                             sys.exit(ace.wasm(args[1:]) or 0)
+        elif cmd == "mingw":                            sys.exit(ace.mingw(args[1:]) or 0)
         elif cmd == "hash":                             sys.exit(ace.hash(args[1:]) or 0)
         elif cmd == "sign":                             sys.exit(ace.sign(args[1:]) or 0)
         elif cmd == "identity":                         sys.exit(ace.identity_cmd(args[1:]) or 0)

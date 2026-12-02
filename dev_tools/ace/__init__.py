@@ -9,6 +9,7 @@ from .ace_lifecycle import LifecycleMixin
 from .ace_script import ScriptMixin
 from .ace_manifest import ManifestMixin, ManifestError
 from .ace_wasm import WasmMixin
+from .ace_mingw import MingwMixin
 from .ace_hash import HashMixin
 from .ace_generate import GenerateMixin
 from .ace_sign import SignMixin
