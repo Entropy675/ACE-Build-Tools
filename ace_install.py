@@ -44,12 +44,13 @@ from dev_tools.ace import (
     HashMixin,
     GenerateMixin,
     SignMixin,
-    ResolveMixin
+    ResolveMixin,
+    PatchsetMixin
 )
 
 class AceManager(RegistryMixin, DepsMixin, AbiMixin, OntologyMixin, BuildMixin,
                  LifecycleMixin, ScriptMixin, ManifestMixin, WasmMixin, MingwMixin, HashMixin,
-                 GenerateMixin, SignMixin, ResolveMixin):
+                 GenerateMixin, SignMixin, ResolveMixin, PatchsetMixin):
     """Assembled from the subsystem mixins. Method resolution runs left to
     right across the bases; none of them define colliding names (verified at
     split time), so the order is for readability, not disambiguation."""
@@ -258,6 +259,7 @@ if __name__ == "__main__":
         print("           | mint <witnessed> <statement>... [quorum=N] [--release <store>] [--out <dir>]")
         print("           | publish [dir] [--from <minted>]")
         print("           | bundle <dir> [module...]")
+        print("           | patchset <dir> [--head <branch>] [--scan <word>[,<word>...]]")
         print("           | root [<ETCS dir>]")
         print("           | witness <out> [--identity <hex>[:<parent>]] [module...]")
         print("           | source <dir>")
@@ -290,6 +292,7 @@ if __name__ == "__main__":
         elif cmd == "resolve":                          sys.exit(ace.resolve(args[1:]) or 0)
         elif cmd == "mint":                             sys.exit(ace.mint(args[1:]) or 0)
         elif cmd == "publish":                          sys.exit(ace.publish(args[1:]) or 0)
+        elif cmd == "patchset":                         sys.exit(ace.patchset(args[1:]) or 0)
         elif cmd == "bundle":                           sys.exit(ace.bundle(args[1:]) or 0)
         elif cmd == "witness":                          sys.exit(ace.witness(args[1:]) or 0)
         elif cmd == "source":                           sys.exit(ace.source(args[1:]) or 0)
