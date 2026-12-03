@@ -200,11 +200,15 @@ class AceManager(RegistryMixin, DepsMixin, AbiMixin, OntologyMixin, BuildMixin,
         contains ETCS.h (the ETCS system moved or was deleted), that hint is
         discarded and the search re-runs, then the new location is re-cached.
         """
-        # 1. explicit override, honoured only while it still holds ETCS.h
+        # 1. explicit override, honoured only while it still holds ETCS.h -- WHATEVER the directory is
+        #    called. The name test in _is_etcs_root ("ETCS") is a guard for the automatic search below,
+        #    where a stray ETCS.h must not be taken for the tree; a path the caller names is no guess.
+        #    Without this a second tree (a worktree, ~/ETCS-win) silently fell back to the cached ~/ETCS
+        #    and built there [2026-12-02: a MinGW build replaced the edge's native loader that way].
         env = os.environ.get("ETCS_ROOT")
         if env:
             p = Path(env).expanduser().resolve()
-            if self._is_etcs_root(p):
+            if (p / "ETCS.h").is_file():
                 return p
             print(f"{YELLOW}[!] ETCS_ROOT={env} no longer contains ETCS.h; re-resolving.{RESET}")
 
